@@ -1,0 +1,4 @@
+alibaba-trace-2017/
+*.csv
+__pycache__/
+.ipynb_checkpoints/

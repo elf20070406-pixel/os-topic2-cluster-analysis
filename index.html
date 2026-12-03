@@ -271,3 +271,118 @@
           <strong>Figure 5:</strong> Number of machines categorized into <code>Low (&lt;30%)</code>,
           <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> by mean CPU and mean memory utilization.
           Over 400 machines fall into the <code>High (&ge;60%)</code> memory tier, whereas virtually zero machines
+          average <code>&ge;60%</code> CPU in this window, highlighting pronounced CPU–memory imbalance.
+        </figcaption>
+      </figure>
+
+      <h3>4.6 Consecutive CPU State Transition Heatmap</h3>
+      <figure>
+        <img src="state_transition_heatmap.png" alt="CPU State Transition Counts and Probabilities" />
+        <figcaption>
+          <strong>Figure 6:</strong> Consecutive CPU utilization state transitions (<code>t &rarr; t+1</code>) shown
+          as raw transition counts (left) and row-normalized transition probabilities in % (right). Machines show
+          strong persistence in <code>Medium &rarr; Medium</code> (31,886 transitions; 88.9%) and
+          <code>Low &rarr; Low</code> (8,878 transitions; 69.8%), with frequent bidirectional exchange between
+          <code>Low</code> and <code>Medium</code>, while <code>High (&ge;60%)</code> states are rare (80 outgoing
+          transitions) and revert to <code>Medium</code> 73.8% of the time.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- 5. Discussion -->
+    <section id="discussion">
+      <h2>5. Discussion</h2>
+      <ul>
+        <li>
+          <strong>OS Scheduling and Resource Allocation Implications:</strong> High persistence within the
+          <code>Medium</code> tier (88.9%) indicates short-term workload continuity, whereas frequent
+          <code>Low &harr; Medium</code> transitions reflect dynamic task arrivals, completions, and OS time-slice
+          scheduling across CPU cores. Moreover, because memory utilization frequently sits in higher tiers while CPU
+          utilization remains moderate, cluster schedulers that allocate tasks based solely on CPU availability risk
+          inducing memory pressure, page reclaim overhead, or out-of-memory contention.
+        </li>
+        <li>
+          <strong>Interpretation Caveat — Utilization vs. Application Performance:</strong> High CPU or memory
+          utilization reflects hardware occupancy rather than user-perceived application latency or throughput. For
+          instance, elevated memory utilization in Linux-based hosts often includes reclaimable OS page cache and
+          file buffers that actively improve I/O performance rather than signaling memory starvation.
+        </li>
+        <li>
+          <strong>Dataset &amp; Sampling Limitations:</strong> Our analysis evaluates a 50,000-record subset spanning
+          14,100 seconds (~3.9 hours) and does not capture full 24-hour diurnal cycles. Additionally, the
+          <code>High (&ge;60%)</code> transition row contains only 80 transitions, making its conditional percentages
+          more sensitive to small-sample variance.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 6. Conclusion -->
+    <section id="conclusion">
+      <h2>6. Conclusion</h2>
+      <p>
+        In this project, we analyzed real-world cluster telemetry from the Alibaba Cluster Trace 2017 dataset
+        (<code>server_usage.csv</code>, first 50,000 records covering timestamps from 39,600 to 53,700 seconds across
+        1,306 unique machines after data cleaning) to examine CPU and memory utilization patterns, cross-resource
+        imbalance, and temporal state transitions.
+      </p>
+      <p>
+        Our experimental findings highlight several key behaviors relevant to operating system resource management:
+      </p>
+      <ul>
+        <li>
+          <strong>Distinct Workload Profiles and Bimodality:</strong> Both CPU and memory mean utilization across
+          machines exhibit bimodal distributions rather than a single uniform cluster average, indicating diverse
+          machine roles or workload characteristics.
+        </li>
+        <li>
+          <strong>Cross-Resource Asymmetry:</strong> While cluster-wide CPU and memory utilization show a general
+          positive association, memory frequently operates at higher tiers than CPU—including more machines in the
+          <code>High (&ge;60%)</code> memory tier—pointing to potential memory pressure or reclaim considerations even
+          when CPU headroom remains available.
+        </li>
+        <li>
+          <strong>Temporal Continuity with Short-Term Bursts:</strong> Across consecutive timestamps (<code>t &rarr; t+1</code>),
+          most machine CPU states remain stable within the same tier (especially <code>Medium (30%-60%)</code> at 88.9%),
+          accompanied by frequent <code>Low &harr; Medium</code> transitions and brief excursions into
+          <code>High (&ge;60%)</code> that often return to <code>Medium</code> (73.8%, based on 80 observed transitions).
+        </li>
+        <li>
+          <strong>Methodological Caution:</strong> High resource utilization does not by itself prove degraded
+          application-level performance, and subset sampling limits generalization across full diurnal cycles.
+        </li>
+      </ul>
+      <p>
+        Overall, this study demonstrates how empirical trace analysis, transparent thresholds, and reproducible
+        workflows can ground operating system scheduling and resource-allocation discussions in measurable evidence
+        while respecting analytical limitations.
+      </p>
+    </section>
+
+    <!-- 7. References and Reproducibility -->
+    <section id="reproducibility">
+      <h2>7. References and Reproducibility</h2>
+      <ul>
+        <li>
+          <strong>Dataset Citation:</strong> Alibaba Cluster Trace Program, Alibaba Cluster Trace 2017 (<code>server_usage.csv</code>),
+          <a href="https://github.com/alibaba/clusterdata" target="_blank" rel="noopener noreferrer">https://github.com/alibaba/clusterdata</a>.
+        </li>
+        <li>
+          <strong>Code Repository:</strong>
+          <a href="https://github.com/elf20070406-pixel/os-topic2-cluster-analysis" target="_blank" rel="noopener noreferrer">https://github.com/elf20070406-pixel/os-topic2-cluster-analysis</a>.
+        </li>
+        <li>
+          <strong>Reproducibility Steps:</strong> Clone the repository, install dependencies listed in
+          <code>requirements.txt</code> (<code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>), place
+          <code>server_usage.csv</code> at <code>./alibaba-trace-2017/server_usage.csv</code>, and execute
+          <code>python analyze_cluster.py</code> to reproduce console summaries and all six figures.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    Operating Systems Final Project — Topic 2: CPU and Memory Resource Analysis
+  </footer>
+
+</body>
+</html>

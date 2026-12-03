@@ -124,19 +124,7 @@
     <h1>Operating Systems Final Project — Topic 2</h1>
     <p>Experimental Analysis of CPU and Memory Resource Utilization in Real-World Cluster Traces</p>
   </header>
-<li>
-            <strong>RQ2 (Temporal Stability &amp; State Transitions):</strong> How frequently do machines transition
-            between <code>Low (&lt;30%)</code>, <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> CPU
-            utilization tiers across consecutive timestamps, and what do these dynamics imply for OS scheduling?
-          </li>
-          <li>
-            <strong>RQ3 (Cross-Machine Variability &amp; Tier Imbalance):</strong> How strongly do mean utilization and
-            variability differ across machines, and how unevenly are machines distributed across low, medium, and high
-            utilization tiers for CPU versus memory?
-          </li>
-        </ul>
-      </div>
-    </section>
+
   <nav>
     <a href="#introduction">1. Introduction</a>
     <a href="#dataset">2. Dataset</a>
@@ -160,7 +148,7 @@
       <p>
         Using real-world cluster telemetry from <strong>Alibaba Cluster Trace 2017</strong>, this project investigates
         resource utilization distributions, cross-resource asymmetry, and state transitions over time. Specifically,
-        we address two testable research questions:
+        we address three testable research questions:
       </p>
       <div class="callout">
         <ul>
@@ -173,6 +161,11 @@
             <strong>RQ2 (Temporal Stability &amp; State Transitions):</strong> How frequently do machines transition
             between <code>Low (&lt;30%)</code>, <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> CPU
             utilization tiers across consecutive timestamps, and what do these dynamics imply for OS scheduling?
+          </li>
+          <li>
+            <strong>RQ3 (Cross-Machine Variability &amp; Tier Imbalance):</strong> How strongly do mean utilization and
+            variability differ across machines, and how unevenly are machines distributed across low, medium, and high
+            utilization tiers for CPU versus memory?
           </li>
         </ul>
       </div>

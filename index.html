@@ -49,9 +49,9 @@
     nav a {
       color: var(--primary);
       text-decoration: none;
-      margin: 0 0.75rem;
+      margin: 0 0.65rem;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     nav a:hover { text-decoration: underline; }
     main {
@@ -133,6 +133,7 @@
     <a href="#discussion">5. Discussion</a>
     <a href="#conclusion">6. Conclusion</a>
     <a href="#reproducibility">7. Reproducibility</a>
+    <a href="#contributions">8. Contributions</a>
   </nav>
 
   <main>
@@ -380,6 +381,41 @@
           <code>requirements.txt</code> (<code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>), place
           <code>server_usage.csv</code> at <code>./alibaba-trace-2017/server_usage.csv</code>, and execute
           <code>python analyze_cluster.py</code> to reproduce console summaries and all six figures.
+        </li>
+      </ul>
+    </section>
+
+    <!-- 8. Individual Contributions -->
+    <section id="contributions">
+      <h2>8. Individual Contributions</h2>
+      <p>
+        All six team members collaborated across planning, verification, and presentation preparation, with primary
+        responsibilities distributed fairly as follows:
+      </p>
+      <ul>
+        <li>
+          <strong>1130423 鐘亮弦：</strong> Dataset exploration and provenance review, data cleaning workflow,
+          missing/out-of-range value checks, and subset scope verification.
+        </li>
+        <li>
+          <strong>1130446 李昀晏：</strong> Per-machine and cluster-wide statistical aggregation, bimodal distribution
+          inspection, and selection and comparison of representative machines.
+        </li>
+        <li>
+          <strong>1140423 鄭國志：</strong> Implementation of the Python analysis pipeline (<code>analyze_cluster.py</code>),
+          GitHub repository and GitHub Pages deployment, and reproducibility testing.
+        </li>
+        <li>
+          <strong>1123143 李承遠：</strong> CPU vs. memory correlation and peak-period analysis, utilization tier
+          imbalance evaluation, and chart generation/interpretation.
+        </li>
+        <li>
+          <strong>1122417 林政霖：</strong> Consecutive CPU state transition (<code>t &rarr; t+1</code>) count and
+          probability heatmap analysis, OS scheduling/memory-management interpretation, and limitation analysis.
+        </li>
+        <li>
+          <strong>1130820 周澎：</strong> Technical report synthesis and editing, figure caption and reproducibility
+          documentation review, and oral presentation coordination.
         </li>
       </ul>
     </section>

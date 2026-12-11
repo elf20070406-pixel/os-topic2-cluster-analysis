@@ -6,424 +6,679 @@
   <title>OS Final Project — Topic 2: CPU and Memory Resource Analysis</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --sidebar-bg: #272a2e;
+      --sidebar-hover: #34383e;
+      --sidebar-text: #d1d5db;
+      --sidebar-muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --bg: #eef2f6;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #475569;
-      --primary: #1d4ed8;
       --border: #e2e8f0;
       --code-bg: #f1f5f9;
+      --sidebar-w: 270px;
     }
-    * { box-sizing: border-box; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.7;
+      line-height: 1.72;
     }
-    header {
+
+    /* Left Sidebar */
+    aside.sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background-color: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.25rem 0.9rem;
+      overflow-y: auto;
+      z-index: 20;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      padding: 0.25rem 0.6rem 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 0.85rem;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      margin: 0.3rem 0 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+
+    nav.toc {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    nav.toc a {
+      display: block;
+      padding: 0.48rem 0.65rem;
+      border-radius: 6px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    nav.toc a:hover {
+      background-color: var(--sidebar-hover);
+      color: #ffffff;
+    }
+
+    .repo-box {
+      margin-top: 1.25rem;
+      padding: 0.85rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .repo-box-title {
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.35rem;
+    }
+
+    .repo-box p {
+      margin: 0 0 0.6rem;
+      color: var(--sidebar-muted);
+      line-height: 1.45;
+    }
+
+    .repo-box a {
+      display: inline-block;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .repo-box a:hover {
+      text-decoration: underline;
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      padding: 2rem 2.25rem 3.5rem;
+    }
+
+    .hero-banner {
+      max-width: 980px;
+      margin: 0 auto 1.75rem;
       background: linear-gradient(135deg, #1e3a8a, #2563eb);
       color: #ffffff;
-      padding: 3rem 1.5rem;
-      text-align: center;
+      padding: 2.25rem 2.25rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.16);
     }
-    header h1 {
+
+    .hero-kicker {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-banner h1 {
       margin: 0 0 0.5rem;
-      font-size: 2rem;
+      font-size: 1.85rem;
+      line-height: 1.25;
     }
-    header p {
+
+    .hero-banner p {
       margin: 0;
-      opacity: 0.92;
-      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1rem;
     }
-    nav {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1rem;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      text-align: center;
-    }
-    nav a {
-      color: var(--primary);
-      text-decoration: none;
-      margin: 0 0.65rem;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-    nav a:hover { text-decoration: underline; }
+
     main {
-      max-width: 960px;
-      margin: 2rem auto;
-      padding: 0 1rem;
+      max-width: 980px;
+      margin: 0 auto;
     }
+
     section {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.75rem 2rem;
-      margin-bottom: 1.75rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      border-radius: 12px;
+      padding: 1.85rem 2.1rem;
+      margin-bottom: 1.6rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      scroll-margin-top: 1.25rem;
     }
+
+    .sec-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
     h2 {
       color: #0f172a;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 0.4rem;
-      margin-top: 0;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.45rem;
+      margin: 0 0 1rem;
+      font-size: 1.4rem;
     }
+
     h3 {
       color: #1e3a8a;
-      margin-top: 1.5rem;
+      margin: 1.5rem 0 0.5rem;
+      font-size: 1.1rem;
     }
+
+    p {
+      margin: 0 0 0.9rem;
+    }
+
+    ul {
+      margin: 0.4rem 0 1rem;
+      padding-left: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
     code {
       background: var(--code-bg);
-      padding: 0.15rem 0.4rem;
+      padding: 0.15rem 0.42rem;
       border-radius: 4px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.9em;
+      font-size: 0.88em;
+      color: #0f172a;
     }
+
+    .callout {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      padding: 1rem 1.2rem;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+
+    .callout ul {
+      margin-bottom: 0;
+    }
+
     figure {
-      margin: 1.5rem 0;
+      margin: 0.85rem 0 1.65rem;
       padding: 1rem;
       background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       text-align: center;
     }
+
     figure img {
       max-width: 100%;
       height: auto;
-      border-radius: 4px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
     }
+
     figcaption {
       margin-top: 0.75rem;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--muted);
       text-align: left;
     }
-    .callout {
-      background: #eff6ff;
-      border-left: 4px solid var(--primary);
-      padding: 0.9rem 1.1rem;
-      border-radius: 4px;
-      margin: 1rem 0;
-    }
+
     footer {
+      max-width: 980px;
+      margin: 2rem auto 0;
       text-align: center;
       color: var(--muted);
-      font-size: 0.9rem;
-      padding: 2rem 1rem 3rem;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 900px) {
+      aside.sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      nav.toc {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      nav.toc a {
+        font-size: 0.82rem;
+        padding: 0.38rem 0.55rem;
+      }
+      .main-wrapper {
+        margin-left: 0;
+        padding: 1.25rem 1rem 2.5rem;
+      }
+      section {
+        padding: 1.35rem 1.25rem;
+      }
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <h1>Operating Systems Final Project — Topic 2</h1>
-    <p>Experimental Analysis of CPU and Memory Resource Utilization in Real-World Cluster Traces</p>
-  </header>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-tag">OS Final Project · Topic 2</div>
+        <div class="brand-title">CPU &amp; Memory Trace Analysis</div>
+      </div>
 
-  <nav>
-    <a href="#introduction">1. Introduction</a>
-    <a href="#dataset">2. Dataset</a>
-    <a href="#methodology">3. Methodology</a>
-    <a href="#results">4. Results</a>
-    <a href="#discussion">5. Discussion</a>
-    <a href="#conclusion">6. Conclusion</a>
-    <a href="#reproducibility">7. Reproducibility</a>
-    <a href="#contributions">8. Contributions</a>
-  </nav>
+      <nav class="toc" aria-label="Section navigation">
+        <a href="#overview">01 Overview</a>
+        <a href="#research-questions">02 Research Questions</a>
+        <a href="#dataset">03 Dataset</a>
+        <a href="#methodology">04 Methodology</a>
+        <a href="#results">05 Results &amp; Figures</a>
+        <a href="#discussion">06 Discussion</a>
+        <a href="#learned">07 What We Learned</a>
+        <a href="#conclusion">08 Conclusion</a>
+        <a href="#reproduce">09 Reproduce</a>
+        <a href="#references-team">10 References &amp; Team</a>
+      </nav>
+    </div>
 
-  <main>
-    <!-- 1. Introduction -->
-    <section id="introduction">
-      <h2>1. Introduction</h2>
-      <p>
-        Modern production data centers co-locate diverse workloads—ranging from latency-sensitive online services
-        to batch computation jobs—onto shared physical machines. Understanding how CPU and memory demands fluctuate
-        across machines and over time is fundamental to operating system (OS) resource management, scheduling, and
-        cluster capacity planning.
-      </p>
-      <p>
-        Using real-world cluster telemetry from <strong>Alibaba Cluster Trace 2017</strong>, this project investigates
-        resource utilization distributions, cross-resource asymmetry, and state transitions over time. Specifically,
-        we address three testable research questions:
-      </p>
-      <div class="callout">
+    <div class="repo-box">
+      <div class="repo-box-title">Repository &amp; Code</div>
+      <p>Reproducible script, dependencies, and six analysis figures on GitHub.</p>
+      <a href="https://github.com/elf20070406-pixel/os-topic2-cluster-analysis" target="_blank" rel="noopener noreferrer">
+        View GitHub Repository
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="hero-banner">
+      <div class="hero-kicker">Operating Systems · Topic 2 · Alibaba Cluster Trace 2017</div>
+      <h1>CPU and Memory Resource Analysis in Real-World Cluster Traces</h1>
+      <p>Empirical investigation of resource distributions, cross-resource imbalance, and state transitions over time.</p>
+    </header>
+
+    <main>
+      <!-- 01 Overview -->
+      <section id="overview">
+        <div class="sec-tag">Section 01</div>
+        <h2>01 Overview</h2>
+        <p>
+          Modern production data centers co-locate diverse workloads—ranging from latency-sensitive online services
+          to batch computation jobs—onto shared physical machines. Understanding how CPU and memory demands fluctuate
+          across machines and over time is fundamental to operating system (OS) resource management, scheduling, and
+          cluster capacity planning.
+        </p>
+        <p>
+          Using real-world cluster telemetry from <strong>Alibaba Cluster Trace 2017</strong>, this project examines
+          machine-level and cluster-wide resource usage, cross-resource asymmetry between CPU and memory, and
+          temporal state transitions across consecutive timestamps.
+        </p>
+      </section>
+
+      <!-- 02 Research Questions -->
+      <section id="research-questions">
+        <div class="sec-tag">Section 02</div>
+        <h2>02 Research Questions</h2>
+        <p>
+          To connect empirical cluster telemetry with operating system scheduling and resource-allocation principles,
+          we structure our investigation around three testable research questions:
+        </p>
+        <div class="callout">
+          <ul>
+            <li>
+              <strong>RQ1 (Resource Correlation &amp; Mismatch):</strong> Across general and peak CPU periods, are CPU
+              utilization and memory utilization tightly coupled, or do machines frequently exhibit mismatched patterns
+              (such as high memory usage paired with moderate or low CPU usage)?
+            </li>
+            <li>
+              <strong>RQ2 (Temporal Stability &amp; State Transitions):</strong> How frequently do machines transition
+              between <code>Low (&lt;30%)</code>, <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> CPU
+              utilization tiers across consecutive timestamps, and what do these dynamics imply for OS scheduling?
+            </li>
+            <li>
+              <strong>RQ3 (Cross-Machine Variability &amp; Tier Imbalance):</strong> How strongly do mean utilization and
+              variability differ across machines, and how unevenly are machines distributed across low, medium, and high
+              utilization tiers for CPU versus memory?
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 03 Dataset -->
+      <section id="dataset">
+        <div class="sec-tag">Section 03</div>
+        <h2>03 Dataset</h2>
         <ul>
           <li>
-            <strong>RQ1 (Resource Correlation &amp; Mismatch):</strong> Across general and peak CPU periods, are CPU
-            utilization and memory utilization tightly coupled, or do machines frequently exhibit mismatched patterns
-            (such as high memory usage paired with moderate or low CPU usage)?
+            <strong>Source &amp; Provenance:</strong> Alibaba Cluster Trace 2017, available at the official
+            <a href="https://github.com/alibaba/clusterdata" target="_blank" rel="noopener noreferrer">Alibaba Cluster Trace Repository</a>.
           </li>
           <li>
-            <strong>RQ2 (Temporal Stability &amp; State Transitions):</strong> How frequently do machines transition
-            between <code>Low (&lt;30%)</code>, <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> CPU
-            utilization tiers across consecutive timestamps, and what do these dynamics imply for OS scheduling?
+            <strong>Analyzed Subset &amp; Scope:</strong> We analyzed <code>server_usage.csv</code> using the first
+            <code>50,000</code> records as a reproducible subset. After data cleaning, this subset covers timestamps from
+            <code>39,600</code> to <code>53,700</code> seconds (a <code>14,100</code>-second window) across
+            <code>1,306</code> unique physical machines.
           </li>
           <li>
-            <strong>RQ3 (Cross-Machine Variability &amp; Tier Imbalance):</strong> How strongly do mean utilization and
-            variability differ across machines, and how unevenly are machines distributed across low, medium, and high
-            utilization tiers for CPU versus memory?
+            <strong>Preprocessing &amp; Data Quality Checks:</strong> Core telemetry columns (<code>timestamp</code>,
+            <code>machine_id</code>, <code>cpu_util</code>, <code>mem_util</code>) were coerced to numeric types,
+            inspected for missing values and out-of-range percentages (<code>&lt;0%</code> or <code>&gt;100%</code>),
+            and filtered to valid records within <code>[0, 100]</code>. Raw trace files are excluded from our code
+            repository in accordance with dataset guidelines.
           </li>
         </ul>
-      </div>
-    </section>
+      </section>
 
-    <!-- 2. Dataset -->
-    <section id="dataset">
-      <h2>2. Dataset</h2>
-      <ul>
-        <li>
-          <strong>Source &amp; Provenance:</strong> Alibaba Cluster Trace 2017, available at the official
-          <a href="https://github.com/alibaba/clusterdata" target="_blank" rel="noopener noreferrer">Alibaba Cluster Trace Repository</a>.
-        </li>
-        <li>
-          <strong>Analyzed Subset &amp; Scope:</strong> We analyzed <code>server_usage.csv</code> using the first
-          <code>50,000</code> records as a reproducible subset. After data cleaning, this subset covers timestamps from
-          <code>39,600</code> to <code>53,700</code> seconds (a <code>14,100</code>-second window) across
-          <code>1,306</code> unique physical machines.
-        </li>
-        <li>
-          <strong>Preprocessing &amp; Data Quality Checks:</strong> Core telemetry columns (<code>timestamp</code>,
-          <code>machine_id</code>, <code>cpu_util</code>, <code>mem_util</code>) were coerced to numeric types,
-          inspected for missing values and out-of-range percentages (<code>&lt;0%</code> or <code>&gt;100%</code>),
-          and filtered to valid records within <code>[0, 100]</code>. Raw trace files are excluded from our code
-          repository in accordance with dataset guidelines.
-        </li>
-      </ul>
-    </section>
+      <!-- 04 Methodology -->
+      <section id="methodology">
+        <div class="sec-tag">Section 04</div>
+        <h2>04 Methodology</h2>
+        <ul>
+          <li>
+            <strong>Software Stack:</strong> Implemented in Python 3 using <code>pandas</code> for data aggregation,
+            <code>numpy</code> for matrix normalization, and <code>matplotlib</code> for visualization.
+          </li>
+          <li>
+            <strong>Machine &amp; Temporal Aggregation:</strong> We calculated per-machine sample counts, mean, standard
+            deviation, and maximum utilization, alongside cluster-wide per-timestamp averages and Pearson correlation
+            coefficients between CPU and memory utilization.
+          </li>
+          <li>
+            <strong>Representative Machine Selection:</strong> To avoid short-sample artifacts, we filtered for
+            machines with at least 5 observations and selected representative examples exhibiting the highest mean CPU
+            (<em>Consistently Busy</em>), lowest mean CPU (<em>Mostly Idle</em>), and highest standard deviation
+            (<em>Highly Variable</em>).
+          </li>
+          <li>
+            <strong>Utilization Tiers &amp; State Transitions:</strong> We defined transparent utilization thresholds:
+            <code>Low (&lt;30%)</code>, <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code>. Sorting records
+            by <code>machine_id</code> and <code>timestamp</code>, we computed consecutive state transitions
+            (<code>t &rarr; t+1</code>) as both raw counts and row-normalized transition probabilities (%).
+          </li>
+        </ul>
+      </section>
 
-    <!-- 3. Methodology -->
-    <section id="methodology">
-      <h2>3. Methodology</h2>
-      <ul>
-        <li>
-          <strong>Software Stack:</strong> Implemented in Python 3 using <code>pandas</code> for data aggregation,
-          <code>numpy</code> for matrix normalization, and <code>matplotlib</code> for visualization.
-        </li>
-        <li>
-          <strong>Machine &amp; Temporal Aggregation:</strong> We calculated per-machine sample counts, mean, standard
-          deviation, and maximum utilization, alongside cluster-wide per-timestamp averages and Pearson correlation
-          coefficients between CPU and memory utilization.
-        </li>
-        <li>
-          <strong>Representative Machine Selection:</strong> To avoid short-sample artifacts, we filtered for
-          machines with at least 5 observations and selected representative examples exhibiting the highest mean CPU
-          (<em>Consistently Busy</em>), lowest mean CPU (<em>Mostly Idle</em>), and highest standard deviation
-          (<em>Highly Variable</em>).
-        </li>
-        <li>
-          <strong>Utilization Tiers &amp; State Transitions:</strong> We defined transparent utilization thresholds:
-          <code>Low (&lt;30%)</code>, <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code>. Sorting records
-          by <code>machine_id</code> and <code>timestamp</code>, we computed consecutive state transitions
-          (<code>t &rarr; t+1</code>) as both raw counts and row-normalized transition probabilities (%).
-        </li>
-      </ul>
-    </section>
+      <!-- 05 Results & Figures -->
+      <section id="results">
+        <div class="sec-tag">Section 05</div>
+        <h2>05 Results &amp; Figures</h2>
 
-    <!-- 4. Results -->
-    <section id="results">
-      <h2>4. Results</h2>
+        <h3>FIGURE 01 · Cross-Machine CPU and Memory Distributions</h3>
+        <figure>
+          <img src="cpu_mem_histograms.png" alt="Distribution of Mean CPU and Memory Utilization Across Machines" />
+          <figcaption>
+            <strong>Figure 1:</strong> Histograms of per-machine mean CPU utilization (left, %) and mean memory
+            utilization (right, %) across 1,306 machines. Both distributions exhibit bimodal shapes rather than a single
+            bell curve, with CPU peaking around 35%–40% (and a secondary cluster near 22%–24%) and memory peaking around
+            55%–65% (with a secondary cluster near 32%–35%).
+          </figcaption>
+        </figure>
 
-      <h3>4.1 Cross-Machine CPU and Memory Distributions</h3>
-      <figure>
-        <img src="cpu_mem_histograms.png" alt="Distribution of Mean CPU and Memory Utilization Across Machines" />
-        <figcaption>
-          <strong>Figure 1:</strong> Histograms of per-machine mean CPU utilization (left, %) and mean memory
-          utilization (right, %) across 1,306 machines. Both distributions exhibit bimodal shapes rather than a single
-          bell curve, with CPU peaking around 35%–40% (and a secondary cluster near 22%–24%) and memory peaking around
-          55%–65% (with a secondary cluster near 32%–35%).
-        </figcaption>
-      </figure>
+        <h3>FIGURE 02 · Cluster-Wide Temporal Utilization Trends</h3>
+        <figure>
+          <img src="utilization_timeseries.png" alt="Cluster-Wide Mean CPU and Memory Utilization Over Time" />
+          <figcaption>
+            <strong>Figure 2:</strong> Cluster-wide mean CPU (%) and memory (%) utilization across timestamps from
+            39,600 to 53,700 seconds. Mean memory utilization consistently remains higher (~50%–65%) and smoother than
+            mean CPU utilization (~27%–44%), which shows sharper short-term fluctuations.
+          </figcaption>
+        </figure>
 
-      <h3>4.2 Cluster-Wide Temporal Utilization Trends</h3>
-      <figure>
-        <img src="utilization_timeseries.png" alt="Cluster-Wide Mean CPU and Memory Utilization Over Time" />
-        <figcaption>
-          <strong>Figure 2:</strong> Cluster-wide mean CPU (%) and memory (%) utilization across timestamps from
-          39,600 to 53,700 seconds. Mean memory utilization consistently remains higher (~50%–65%) and smoother than
-          mean CPU utilization (~27%–44%), which shows sharper short-term fluctuations.
-        </figcaption>
-      </figure>
+        <h3>FIGURE 03 · Representative Machine Behavior Comparison</h3>
+        <figure>
+          <img src="selected_machines_comparison.png" alt="CPU Utilization Comparison of Selected Representative Machines" />
+          <figcaption>
+            <strong>Figure 3:</strong> CPU utilization (%) time series for three representative machines: Machine ID 811
+            (Consistently Busy / High Mean, ~45%–62%), Machine ID 478 (Mostly Idle / Low Mean, ~0%–1%), and Machine ID
+            896 (Highly Variable / High Std, swinging from ~65% down to ~24%–50%).
+          </figcaption>
+        </figure>
 
-      <h3>4.3 Representative Machine Behavior Comparison</h3>
-      <figure>
-        <img src="selected_machines_comparison.png" alt="CPU Utilization Comparison of Selected Representative Machines" />
-        <figcaption>
-          <strong>Figure 3:</strong> CPU utilization (%) time series for three representative machines: Machine ID 811
-          (Consistently Busy / High Mean, ~45%–62%), Machine ID 478 (Mostly Idle / Low Mean, ~0%–1%), and Machine ID
-          896 (Highly Variable / High Std, swinging from ~65% down to ~24%–50%).
-        </figcaption>
-      </figure>
+        <h3>FIGURE 04 · CPU vs. Memory Correlation and Mismatched Patterns</h3>
+        <figure>
+          <img src="cpu_vs_mem_scatter.png" alt="CPU Utilization vs. Memory Utilization Across Records" />
+          <figcaption>
+            <strong>Figure 4:</strong> Scatter plot of CPU utilization (%) versus memory utilization (%) across all
+            valid records (blue) and top 5 cluster-wide CPU peak timestamps (red). While higher CPU periods shift upward
+            and rightward, wide vertical spread at moderate CPU levels (30%–45% CPU spanning 25%–80%+ memory) demonstrates
+            substantial resource mismatch.
+          </figcaption>
+        </figure>
 
-      <h3>4.4 CPU vs. Memory Correlation and Mismatched Patterns</h3>
-      <figure>
-        <img src="cpu_vs_mem_scatter.png" alt="CPU Utilization vs. Memory Utilization Across Records" />
-        <figcaption>
-          <strong>Figure 4:</strong> Scatter plot of CPU utilization (%) versus memory utilization (%) across all
-          valid records (blue) and top 5 cluster-wide CPU peak timestamps (red). While higher CPU periods shift upward
-          and rightward, wide vertical spread at moderate CPU levels (30%–45% CPU spanning 25%–80%+ memory) demonstrates
-          substantial resource mismatch.
-        </figcaption>
-      </figure>
+        <h3>FIGURE 05 · Resource Utilization Category Imbalance</h3>
+        <figure>
+          <img src="imbalance_categories.png" alt="Machine Count by Resource Utilization Category" />
+          <figcaption>
+            <strong>Figure 5:</strong> Number of machines categorized into <code>Low (&lt;30%)</code>,
+            <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> by mean CPU and mean memory utilization.
+            Over 400 machines fall into the <code>High (&ge;60%)</code> memory tier, whereas virtually zero machines
+            average <code>&ge;60%</code> CPU in this window, highlighting pronounced CPU–memory imbalance.
+          </figcaption>
+        </figure>
 
-      <h3>4.5 Resource Utilization Category Imbalance</h3>
-      <figure>
-        <img src="imbalance_categories.png" alt="Machine Count by Resource Utilization Category" />
-        <figcaption>
-          <strong>Figure 5:</strong> Number of machines categorized into <code>Low (&lt;30%)</code>,
-          <code>Medium (30%-60%)</code>, and <code>High (&ge;60%)</code> by mean CPU and mean memory utilization.
-          Over 400 machines fall into the <code>High (&ge;60%)</code> memory tier, whereas virtually zero machines
-          average <code>&ge;60%</code> CPU in this window, highlighting pronounced CPU–memory imbalance.
-        </figcaption>
-      </figure>
+        <h3>FIGURE 06 · Consecutive CPU State Transition Heatmap</h3>
+        <figure>
+          <img src="state_transition_heatmap.png" alt="CPU State Transition Counts and Probabilities" />
+          <figcaption>
+            <strong>Figure 6:</strong> Consecutive CPU utilization state transitions (<code>t &rarr; t+1</code>) shown
+            as raw transition counts (left) and row-normalized transition probabilities in % (right). Machines show
+            strong persistence in <code>Medium &rarr; Medium</code> (31,886 transitions; 88.9%) and
+            <code>Low &rarr; Low</code> (8,878 transitions; 69.8%), with frequent bidirectional exchange between
+            <code>Low</code> and <code>Medium</code>, while <code>High (&ge;60%)</code> states are rare (80 outgoing
+            transitions) and revert to <code>Medium</code> 73.8% of the time.
+          </figcaption>
+        </figure>
+      </section>
 
-      <h3>4.6 Consecutive CPU State Transition Heatmap</h3>
-      <figure>
-        <img src="state_transition_heatmap.png" alt="CPU State Transition Counts and Probabilities" />
-        <figcaption>
-          <strong>Figure 6:</strong> Consecutive CPU utilization state transitions (<code>t &rarr; t+1</code>) shown
-          as raw transition counts (left) and row-normalized transition probabilities in % (right). Machines show
-          strong persistence in <code>Medium &rarr; Medium</code> (31,886 transitions; 88.9%) and
-          <code>Low &rarr; Low</code> (8,878 transitions; 69.8%), with frequent bidirectional exchange between
-          <code>Low</code> and <code>Medium</code>, while <code>High (&ge;60%)</code> states are rare (80 outgoing
-          transitions) and revert to <code>Medium</code> 73.8% of the time.
-        </figcaption>
-      </figure>
-    </section>
+      <!-- 06 Discussion -->
+      <section id="discussion">
+        <div class="sec-tag">Section 06</div>
+        <h2>06 Discussion</h2>
+        <ul>
+          <li>
+            <strong>OS Scheduling and Resource Allocation Implications:</strong> High persistence within the
+            <code>Medium</code> tier (88.9%) indicates short-term workload continuity, whereas frequent
+            <code>Low &harr; Medium</code> transitions reflect dynamic task arrivals, completions, and OS time-slice
+            scheduling across CPU cores. Moreover, because memory utilization frequently sits in higher tiers while CPU
+            utilization remains moderate, cluster schedulers that allocate tasks based solely on CPU availability risk
+            inducing memory pressure, page reclaim overhead, or out-of-memory contention.
+          </li>
+          <li>
+            <strong>Interpretation Caveat — Utilization vs. Application Performance:</strong> High CPU or memory
+            utilization reflects hardware occupancy rather than user-perceived application latency or throughput. For
+            instance, elevated memory utilization in Linux-based hosts often includes reclaimable OS page cache and
+            file buffers that actively improve I/O performance rather than signaling memory starvation.
+          </li>
+          <li>
+            <strong>Dataset &amp; Sampling Limitations:</strong> Our analysis evaluates a 50,000-record subset spanning
+            14,100 seconds (~3.9 hours) and does not capture full 24-hour diurnal cycles. Additionally, the
+            <code>High (&ge;60%)</code> transition row contains only 80 transitions, making its conditional percentages
+            more sensitive to small-sample variance.
+          </li>
+        </ul>
+      </section>
 
-    <!-- 5. Discussion -->
-    <section id="discussion">
-      <h2>5. Discussion</h2>
-      <ul>
-        <li>
-          <strong>OS Scheduling and Resource Allocation Implications:</strong> High persistence within the
-          <code>Medium</code> tier (88.9%) indicates short-term workload continuity, whereas frequent
-          <code>Low &harr; Medium</code> transitions reflect dynamic task arrivals, completions, and OS time-slice
-          scheduling across CPU cores. Moreover, because memory utilization frequently sits in higher tiers while CPU
-          utilization remains moderate, cluster schedulers that allocate tasks based solely on CPU availability risk
-          inducing memory pressure, page reclaim overhead, or out-of-memory contention.
-        </li>
-        <li>
-          <strong>Interpretation Caveat — Utilization vs. Application Performance:</strong> High CPU or memory
-          utilization reflects hardware occupancy rather than user-perceived application latency or throughput. For
-          instance, elevated memory utilization in Linux-based hosts often includes reclaimable OS page cache and
-          file buffers that actively improve I/O performance rather than signaling memory starvation.
-        </li>
-        <li>
-          <strong>Dataset &amp; Sampling Limitations:</strong> Our analysis evaluates a 50,000-record subset spanning
-          14,100 seconds (~3.9 hours) and does not capture full 24-hour diurnal cycles. Additionally, the
-          <code>High (&ge;60%)</code> transition row contains only 80 transitions, making its conditional percentages
-          more sensitive to small-sample variance.
-        </li>
-      </ul>
-    </section>
+      <!-- 07 What We Learned -->
+      <section id="learned">
+        <div class="sec-tag">Section 07</div>
+        <h2>07 What We Learned</h2>
+        <ul>
+          <li>
+            <strong>Multi-Resource Telemetry Matters:</strong> Looking at CPU alone misses substantial memory
+            pressure; multi-dimensional resource tracking is essential for realistic capacity and scheduling analysis.
+          </li>
+          <li>
+            <strong>Distinguishing Steady Load from Bursts:</strong> Transition matrices help separate persistent
+            baseline activity from short-lived spikes that quickly return to moderate levels.
+          </li>
+          <li>
+            <strong>Metric Interpretation Requires OS Context:</strong> Hardware utilization figures must be paired with
+            operating system mechanisms (such as scheduling quanta and page cache behavior) rather than treated as direct
+            application latency metrics.
+          </li>
+        </ul>
+      </section>
 
-    <!-- 6. Conclusion -->
-    <section id="conclusion">
-      <h2>6. Conclusion</h2>
-      <p>
-        In this project, we analyzed real-world cluster telemetry from the Alibaba Cluster Trace 2017 dataset
-        (<code>server_usage.csv</code>, first 50,000 records covering timestamps from 39,600 to 53,700 seconds across
-        1,306 unique machines after data cleaning) to examine CPU and memory utilization patterns, cross-resource
-        imbalance, and temporal state transitions.
-      </p>
-      <p>
-        Our experimental findings highlight several key behaviors relevant to operating system resource management:
-      </p>
-      <ul>
-        <li>
-          <strong>Distinct Workload Profiles and Bimodality:</strong> Both CPU and memory mean utilization across
-          machines exhibit bimodal distributions rather than a single uniform cluster average, indicating diverse
-          machine roles or workload characteristics.
-        </li>
-        <li>
-          <strong>Cross-Resource Asymmetry:</strong> While cluster-wide CPU and memory utilization show a general
-          positive association, memory frequently operates at higher tiers than CPU—including more machines in the
-          <code>High (&ge;60%)</code> memory tier—pointing to potential memory pressure or reclaim considerations even
-          when CPU headroom remains available.
-        </li>
-        <li>
-          <strong>Temporal Continuity with Short-Term Bursts:</strong> Across consecutive timestamps (<code>t &rarr; t+1</code>),
-          most machine CPU states remain stable within the same tier (especially <code>Medium (30%-60%)</code> at 88.9%),
-          accompanied by frequent <code>Low &harr; Medium</code> transitions and brief excursions into
-          <code>High (&ge;60%)</code> that often return to <code>Medium</code> (73.8%, based on 80 observed transitions).
-        </li>
-        <li>
-          <strong>Methodological Caution:</strong> High resource utilization does not by itself prove degraded
-          application-level performance, and subset sampling limits generalization across full diurnal cycles.
-        </li>
-      </ul>
-      <p>
-        Overall, this study demonstrates how empirical trace analysis, transparent thresholds, and reproducible
-        workflows can ground operating system scheduling and resource-allocation discussions in measurable evidence
-        while respecting analytical limitations.
-      </p>
-    </section>
+      <!-- 08 Conclusion -->
+      <section id="conclusion">
+        <div class="sec-tag">Section 08</div>
+        <h2>08 Conclusion</h2>
+        <p>
+          In this project, we analyzed real-world cluster telemetry from the Alibaba Cluster Trace 2017 dataset
+          (<code>server_usage.csv</code>, first 50,000 records covering timestamps from 39,600 to 53,700 seconds across
+          1,306 unique machines after data cleaning) to examine CPU and memory utilization patterns, cross-resource
+          imbalance, and temporal state transitions.
+        </p>
+        <p>
+          Our experimental findings highlight several key behaviors relevant to operating system resource management:
+        </p>
+        <ul>
+          <li>
+            <strong>Distinct Workload Profiles and Bimodality:</strong> Both CPU and memory mean utilization across
+            machines exhibit bimodal distributions rather than a single uniform cluster average, indicating diverse
+            machine roles or workload characteristics.
+          </li>
+          <li>
+            <strong>Cross-Resource Asymmetry:</strong> While cluster-wide CPU and memory utilization show a general
+            positive association, memory frequently operates at higher tiers than CPU—including more machines in the
+            <code>High (&ge;60%)</code> memory tier—pointing to potential memory pressure or reclaim considerations even
+            when CPU headroom remains available.
+          </li>
+          <li>
+            <strong>Temporal Continuity with Short-Term Bursts:</strong> Across consecutive timestamps (<code>t &rarr; t+1</code>),
+            most machine CPU states remain stable within the same tier (especially <code>Medium (30%-60%)</code> at 88.9%),
+            accompanied by frequent <code>Low &harr; Medium</code> transitions and brief excursions into
+            <code>High (&ge;60%)</code> that often return to <code>Medium</code> (73.8%, based on 80 observed transitions).
+          </li>
+          <li>
+            <strong>Methodological Caution:</strong> High resource utilization does not by itself prove degraded
+            application-level performance, and subset sampling limits generalization across full diurnal cycles.
+          </li>
+        </ul>
+        <p>
+          Overall, this study demonstrates how empirical trace analysis, transparent thresholds, and reproducible
+          workflows can ground operating system scheduling and resource-allocation discussions in measurable evidence
+          while respecting analytical limitations.
+        </p>
+      </section>
 
-    <!-- 7. References and Reproducibility -->
-    <section id="reproducibility">
-      <h2>7. References and Reproducibility</h2>
-      <ul>
-        <li>
-          <strong>Dataset Citation:</strong> Alibaba Cluster Trace Program, Alibaba Cluster Trace 2017 (<code>server_usage.csv</code>),
-          <a href="https://github.com/alibaba/clusterdata" target="_blank" rel="noopener noreferrer">https://github.com/alibaba/clusterdata</a>.
-        </li>
-        <li>
-          <strong>Code Repository:</strong>
-          <a href="https://github.com/elf20070406-pixel/os-topic2-cluster-analysis" target="_blank" rel="noopener noreferrer">https://github.com/elf20070406-pixel/os-topic2-cluster-analysis</a>.
-        </li>
-        <li>
-          <strong>Reproducibility Steps:</strong> Clone the repository, install dependencies listed in
-          <code>requirements.txt</code> (<code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>), place
-          <code>server_usage.csv</code> at <code>./alibaba-trace-2017/server_usage.csv</code>, and execute
-          <code>python analyze_cluster.py</code> to reproduce console summaries and all six figures.
-        </li>
-      </ul>
-    </section>
+      <!-- 09 Reproduce -->
+      <section id="reproduce">
+        <div class="sec-tag">Section 09</div>
+        <h2>09 Reproduce</h2>
+        <p>
+          Follow these steps to reproduce the console summaries and all six generated figures locally:
+        </p>
+        <ul>
+          <li>Clone the repository from <code>https://github.com/elf20070406-pixel/os-topic2-cluster-analysis</code>.</li>
+          <li>Install required packages via <code>pip install -r requirements.txt</code> (<code>pandas</code>, <code>numpy</code>, <code>matplotlib</code>).</li>
+          <li>Place <code>server_usage.csv</code> at <code>./alibaba-trace-2017/server_usage.csv</code>.</li>
+          <li>Run <code>python analyze_cluster.py</code> to regenerate the metrics and PNG figures.</li>
+        </ul>
+      </section>
 
-    <!-- 8. Individual Contributions -->
-    <section id="contributions">
-      <h2>8. Individual Contributions</h2>
-      <p>
-        All six team members collaborated across planning, verification, and presentation preparation, with primary
-        responsibilities distributed fairly as follows:
-      </p>
-      <ul>
-        <li>
-          <strong>1130423 鐘亮弦：</strong> Dataset exploration and provenance review, data cleaning workflow,
-          missing/out-of-range value checks, and subset scope verification.
-        </li>
-        <li>
-          <strong>1130446 李昀晏：</strong> Per-machine and cluster-wide statistical aggregation, bimodal distribution
-          inspection, and selection and comparison of representative machines.
-        </li>
-        <li>
-          <strong>1140423 鄭國志：</strong> Implementation of the Python analysis pipeline (<code>analyze_cluster.py</code>),
-          GitHub repository and GitHub Pages deployment, and reproducibility testing.
-        </li>
-        <li>
-          <strong>1123143 李承遠：</strong> CPU vs. memory correlation and peak-period analysis, utilization tier
-          imbalance evaluation, and chart generation/interpretation.
-        </li>
-        <li>
-          <strong>1122417 林政霖：</strong> Consecutive CPU state transition (<code>t &rarr; t+1</code>) count and
-          probability heatmap analysis, OS scheduling/memory-management interpretation, and limitation analysis.
-        </li>
-        <li>
-          <strong>1130820 周澎：</strong> Technical report synthesis and editing, figure caption and reproducibility
-          documentation review, and oral presentation coordination.
-        </li>
-      </ul>
-    </section>
-  </main>
+      <!-- 10 References & Team -->
+      <section id="references-team">
+        <div class="sec-tag">Section 10</div>
+        <h2>10 References &amp; Team</h2>
 
-  <footer>
-    Operating Systems Final Project — Topic 2: CPU and Memory Resource Analysis
-  </footer>
+        <h3>References &amp; Repository</h3>
+        <ul>
+          <li>
+            <strong>Dataset Citation:</strong> Alibaba Cluster Trace Program, Alibaba Cluster Trace 2017 (<code>server_usage.csv</code>),
+            <a href="https://github.com/alibaba/clusterdata" target="_blank" rel="noopener noreferrer">https://github.com/alibaba/clusterdata</a>.
+          </li>
+          <li>
+            <strong>Code Repository:</strong>
+            <a href="https://github.com/elf20070406-pixel/os-topic2-cluster-analysis" target="_blank" rel="noopener noreferrer">https://github.com/elf20070406-pixel/os-topic2-cluster-analysis</a>.
+          </li>
+        </ul>
+
+        <h3>Individual Contributions</h3>
+        <p>
+          All six team members collaborated across planning, verification, and presentation preparation, with primary
+          responsibilities distributed fairly as follows:
+        </p>
+        <ul>
+          <li>
+            <strong>1130423 鐘亮弦：</strong> Dataset exploration and provenance review, data cleaning workflow,
+            missing/out-of-range value checks, and subset scope verification.
+          </li>
+          <li>
+            <strong>1130446 李昀晏：</strong> Per-machine and cluster-wide statistical aggregation, bimodal distribution
+            inspection, and selection and comparison of representative machines.
+          </li>
+          <li>
+            <strong>1140423 鄭國志：</strong> Implementation of the Python analysis pipeline (<code>analyze_cluster.py</code>),
+            GitHub repository and GitHub Pages deployment, and reproducibility testing.
+          </li>
+          <li>
+            <strong>1123143 李承遠：</strong> CPU vs. memory correlation and peak-period analysis, utilization tier
+            imbalance evaluation, and chart generation/interpretation.
+          </li>
+          <li>
+            <strong>1122417 林政霖：</strong> Consecutive CPU state transition (<code>t &rarr; t+1</code>) count and
+            probability heatmap analysis, OS scheduling/memory-management interpretation, and limitation analysis.
+          </li>
+          <li>
+            <strong>1130820 周澎：</strong> Technical report synthesis and editing, figure caption and reproducibility
+            documentation review, and oral presentation coordination.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      Operating Systems Final Project — Topic 2: CPU and Memory Resource Analysis
+    </footer>
+  </div>
 
 </body>
 </html>
